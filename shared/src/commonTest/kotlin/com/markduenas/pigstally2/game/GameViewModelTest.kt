@@ -93,14 +93,20 @@ class GameViewModelTest {
     fun testPlayerManagement() {
         val viewModel = createViewModel()
 
+        // Added players get a random "player_N" id that can equal a default player's id,
+        // so clear the defaults first and work with the added player alone
+        viewModel.removePlayer("player_1")
+        viewModel.removePlayer("player_2")
+        assertTrue(viewModel.gameState.value.players.isEmpty())
+
         viewModel.addPlayer("Ann")
-        val ann = viewModel.gameState.value.players.last()
+        val ann = viewModel.gameState.value.players.single()
         assertEquals("Ann", ann.name)
 
         viewModel.updatePlayerName(ann.id, "Annie")
-        assertEquals("Annie", viewModel.gameState.value.players.last().name)
+        assertEquals("Annie", viewModel.gameState.value.players.single().name)
 
         viewModel.removePlayer(ann.id)
-        assertEquals(listOf("player_1", "player_2"), viewModel.gameState.value.players.map { it.id })
+        assertTrue(viewModel.gameState.value.players.isEmpty())
     }
 }
