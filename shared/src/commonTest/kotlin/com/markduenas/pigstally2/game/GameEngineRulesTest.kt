@@ -168,7 +168,11 @@ class GameEngineRulesTest {
 
     @Test
     fun testActionsIgnoredAfterGameEnds() {
-        val state = createTestGameState().copy(gameEnded = true)
+        // A complete scoring pair, so banking and rolling again would be accepted if the game were still on
+        val state = roll(createTestGameState(), ScoringPosition.TROTTER, ScoringPosition.RAZORBACK)
+            .copy(gameEnded = true)
+        assertEquals(10, state.currentTurnScore)
+        assertTrue(state.currentTurnState.canRollAgain)
 
         assertSame(state, roll(state, ScoringPosition.TROTTER))
         assertSame(state, gameEngine.processAction(state, GameAction.BankPoints))
